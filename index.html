@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sine Makan? campus chatbot</title>
+<meta name="description" content="Sine Makan? helps students find the cafeteria and choose a meal on the UTS campus. Student project, not an official UTS service.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1f18);--ink:light-dark(#14261f,#eef5f0);--soft:light-dark(#4b6158,#a9c0b4);--leaf:#0f4a34;--card:light-dark(#edf4ef,#17332a);--line:light-dark(#c9d9d0,#2c4d41);--gold:#f6bd36;--red:#c9331f;--link:light-dark(#0f4a34,#f6bd36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--leaf);color:#fff;flex:none}
+.awning{height:22px;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);-webkit-mask:radial-gradient(circle at 18px 4px,#000 17px,#0000 18px) 0 0/36px 100%;mask:radial-gradient(circle at 18px 4px,#000 17px,#0000 18px) 0 0/36px 100%}
+.top{max-width:860px;margin:auto;padding:6px 16px 0;display:flex;flex-wrap:wrap;align-items:end;gap:4px 24px;justify-content:space-between}
+.who{font-size:13px;opacity:.85}
+h1{font:700 32px/1.05 "Baloo 2",Figtree,sans-serif;margin:0}
+.top p{margin:0 0 6px;font-size:14px;color:#d5e6dc}
+nav{display:flex}
+nav button{background:none;border:0;border-bottom:4px solid #0000;color:#fff;font:600 15px Figtree,sans-serif;padding:0 12px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{border-color:var(--gold)}
+#sample{background:var(--gold);color:#2a1d00;font-size:14px;font-weight:600;padding:7px 16px;text-align:center;flex:none}
+main{flex:1;overflow-y:auto}
+.in{max-width:860px;margin:auto;padding:16px}
+.m{display:flex;margin:0 0 14px}
+.m>div{max-width:min(620px,92%);padding:10px 14px;border-radius:14px;background:var(--card);border-bottom-left-radius:3px}
+.m.u{justify-content:flex-end}.m.u>div{background:var(--leaf);color:#fff;border-radius:14px 14px 3px 14px}
+:root[data-theme=dark] .m.u>div{background:#1f6b4d}
+.m p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.m .note{font-size:14px;color:var(--soft);margin-top:8px}
+.pick{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pick b{font-weight:600}.pick .rm{font:700 19px/1.3 "Baloo 2",Figtree,sans-serif}.pick small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+details{margin-top:8px;font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:28px}
+details ul{margin:2px 0;padding-left:18px}
+#bar{flex:none;border-top:1px solid var(--line);background:var(--bg)}
+#bar .in{padding-block:10px 14px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+#chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:none;color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+form{display:flex;gap:8px}
+#q{flex:1;min-height:48px;font:16px Figtree,sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--soft);background:var(--bg);color:var(--ink)}
+form button{min-width:84px;border:0;border-radius:12px;background:var(--gold);color:#2a1d00;font:600 16px Figtree,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2{font:700 25px/1.15 "Baloo 2",Figtree,sans-serif;margin:8px 0 6px}h3{font-size:17px;margin:20px 0 4px}
+.stall{border-top:3px solid var(--leaf);padding:8px 0 14px;margin-top:14px}
+:root[data-theme=dark] .stall{border-color:var(--gold)}
+.stall p{margin:2px 0;color:var(--soft)}
+ol li,ul li{margin:5px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="awning"></div><div class="top"><div><h1>Sine Makan?</h1><p>Where to eat on the UTS campus</p><p class="who">Student project. Not an official UTS service.</p></div>
+<nav><button id="t-chat" aria-current="true">Chat</button><button id="t-stalls">Stalls</button><button id="t-how">How it works</button></nav></div></header>
+<div id="sample" hidden>Sample data: these stalls, dishes, prices and hours are placeholders, not real.</div>
+<main>
+<div class="in" id="v-chat" aria-live="polite"></div>
+<div class="in" id="v-stalls" hidden></div>
+<div class="in" id="v-how" hidden>
+<h2>Fixed information, matched by rules</h2>
+<p>This chatbot does not use generative AI. It cannot make up a dish or a price. It searches a list of stalls that a person entered and fills in a prepared answer.</p>
+<ol>
+<li><b>Receive.</b> You type a question. It is changed to lower case and small spelling mistakes are corrected.</li>
+<li><b>Understand.</b> The program looks for details it knows: a budget, dish, stall, day or time. It also looks for keywords that show the topic, such as "open" or "pay".</li>
+<li><b>Decide.</b> Rules choose one topic. If no topic fits, it says that it does not have the information.</li>
+<li><b>Search.</b> It filters the stall list. For "RM6, chicken, 2 PM" it keeps dishes that cost RM6 or less, contain chicken, and are sold by a stall open at 2 PM.</li>
+<li><b>Reply.</b> It shows up to three matches with the price, stall and hours.</li>
+<li><b>Directions.</b> If you ask the way to the cafeteria, it asks where you are, then shows the stored route from that place.</li>
+</ol>
+<p>Open "How I got this" under any answer to see the details it found.</p>
+<h3>What it cannot do</h3>
+<ul><li>It does not know if a dish is sold out or how long the queue is.</li><li>It does not know about holidays or a stall closing early.</li><li>It lists a dish as vegetarian only if the stall confirmed it. It does not know every ingredient.</li><li>It cannot see where you are. It only has routes from the places on its list.</li><li>It understands some Malay and Sarawak Malay words, but always replies in English.</li><li>It only understands words on its list. Unusual wording can fail.</li><li>Prices are only as current as the date shown.</li></ul>
+<h3>Technology</h3>
+<p>The page is written in HTML, CSS and JavaScript. The matching runs in your browser, and the page is hosted in the cloud. The chatbot does not send your questions anywhere.</p>
+</div>
+</main>
+<div id="bar"><div class="in"><div id="chips"></div><form id="f"><input id="q" autocomplete="off" maxlength="200" aria-label="Your question" placeholder="Try: I have RM6 and want chicken"><button>Send</button></form></div></div>
+
+<script id="data">
+/* STALL DATA. Everything the chatbot knows is in this block.
+   sample:true shows the yellow warning. Set it to false only when every fact is real.
+   days: 0 Sunday, 1 Monday ... 6 Saturday. A blank value makes the bot say the detail has not been added.
+   veg:true only when the stall confirmed the dish is vegetarian. Leave veg out if nobody asked.
+   All five stalls are in the same cafeteria, so "place" is the spot inside it. */
+const DATA = {
+  sample: true,
+  checked: "",
+  stalls: [
+    {name:"Sample Stall A", alias:["stall a"], place:"", hours:[{days:[1,2,3,4,5],open:"07:30",close:"15:00"}], pay:[], order:"", halal:"", dishes:[
+      {n:"Chicken rice",p:6,veg:false},{n:"Fried rice with egg",p:5,veg:false},{n:"Roti canai",p:2,veg:true,meal:"breakfast"}]},
+    {name:"Sample Stall B", alias:["stall b"], place:"", hours:[{days:[1,2,3,4,5,6],open:"08:00",close:"17:00"}], pay:[], order:"", halal:"", dishes:[
+      {n:"Kolo mee",p:5.5,veg:false},{n:"Laksa",p:7,veg:false},{n:"Vegetable noodles",p:5,veg:true}]},
+    {name:"Sample Stall C", alias:["stall c"], place:"", hours:[{days:[1,2,3,4,5],open:"10:00",close:"18:00"}], pay:[], order:"", halal:"", dishes:[
+      {n:"Mixed rice with chicken",p:8,veg:false},{n:"Mixed rice with fish",p:9,veg:false},{n:"Mixed rice with vegetables",p:5.5,veg:true}]},
+    {name:"Sample Stall D", alias:["stall d"], place:"", hours:[{days:[0,1,2,3,4,5,6],open:"09:00",close:"20:00"}], pay:[], order:"", halal:"", dishes:[
+      {n:"Chicken burger",p:6.5,veg:false},{n:"Fries",p:4,veg:true},{n:"Fish burger",p:7,veg:false}]},
+    {name:"Sample Stall E", alias:["stall e"], place:"", hours:[{days:[1,2,3,4,5],open:"07:30",close:"17:30"}], pay:[], order:"", halal:"", dishes:[
+      {n:"Iced tea",p:2.5,veg:true,meal:"drink"},{n:"Coffee",p:2.5,veg:true,meal:"drink"},{n:"Kaya toast",p:3,veg:true,meal:"breakfast"}]}
+  ],
+  /* Directions to the cafeteria. One entry in "from" for each starting point. Empty steps make the bot say it has no route yet.
+     Text in [square brackets] is a placeholder. Use landmarks that stay put, and say how to tell similar buildings apart. */
+  route: {
+    to:"the cafeteria", words:["cafeteria","canteen","kafeteria","kantin","cafe","kafe","food court","dining hall"], looks:"", checked:"",
+    from: [
+      {name:"Main entrance", words:["main entrance","main gate","entrance","gate"], steps:["Start at [main entrance sign] and face [landmark].","Go straight until you reach [first landmark].","Turn [left or right] at [second landmark].","The cafeteria is at [sign or landmark]."]},
+      {name:"Library", words:["library","perpustakaan","arc"], steps:[]},
+      {name:"Hostel", words:["hostel","asrama","dorm"], steps:[]},
+      {name:"Classrooms", words:["classroom","classrooms","class","lecture hall","academic block"], steps:[]}
+    ]
+  },
+  services: [
+    {name:"Library (Academic Resources Centre)", words:["library","perpustakaan","arc","study area","discussion room"], place:"", hours:"", info:"It has computers, a study area and discussion rooms."},
+    {name:"Student Development and Services Centre", words:["student services","services centre","sdsc","ptptn","loan","counselling","counseling","club"], place:"", hours:"", info:"It helps with study loans, student clubs and counselling."},
+    {name:"ATM", words:["atm","cash machine","withdraw"], place:"", hours:"", info:""},
+    {name:"Printing", words:["print","printing","photocopy","photostat"], place:"", hours:"", info:""}
+  ]
+};
+</script>
+<script id="engine">
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const TOPICS=["stalls","food and prices","opening hours","directions to the cafeteria","how to order and pay","campus services"];
+const FALLBACK="I don't have that information. I can help with campus food, prices, opening hours, directions to the cafeteria, ordering, payment and services.";
+/* Words that mean the same food. The first word is the label. */
+const FOOD={chicken:["chicken","ayam","manok"],fish:["fish","ikan"],beef:["beef","daging"],egg:["egg","telur"],rice:["rice","nasi"],noodles:["noodle","noodles","mee","mi","mihun","kolo","kolok","laksa","kuey teow","kway teow"],burger:["burger","burgers"],roti:["roti","bread","toast"],fries:["fries","chips"],coffee:["coffee","kopi"],tea:["tea","teh"],soup:["soup","sup"]};
+/* Words that mean "without". They must come just before the food, so "sikda ayam" leaves chicken out but "ada sik ayam" looks for it. */
+const NOT="no|not|non|without|except|avoid|hate|isnt|arent|other than|apart from|besides|anything but|dont want|dont like|dont eat|cant eat|tanpa|selain|bukan|tiada|tak ada|takda|takde|xda|xde|tak nak|taknak|tak mahu|tak makan|tak suka|sikda|sik da|sik ada|sik mok|sik mauk|sik maok|sik nak|sik makan|sik suka";
+const negated=(t,w)=>new RegExp("\\b("+NOT+") (?:\\w+ (?:or|and|nor|atau|dan) )?(?:(?!want|mok|mauk|maok|nak|ada|but|with|just|only)\\w+ )?"+esc(w)+"\\b").test(t);
+const TOPIC={
+  live:["sold out","still available","in stock","habis","ramai orang","queue","crowded","how busy","line long","waiting time"],
+  allergy:["allergy","allergic","allergies","peanut","nuts","gluten","ingredient","ingredients","alahan"],
+  halal:["halal"],
+  pay:["pay","payment","qr","cash","card","bayar","cara bayar","e-wallet","ewallet","duitnow","sarawak pay","spay"],
+  order:["order","ordering","queue up","do i queue","takeaway","take away","bungkus","tapau","pesan"],
+  hours:["open","opens","opening","close","closes","closing","closed","hours","buka","bukak","tutup","pukul berapa","jam berapa","what time","operating"],
+  place:["where is","located","location","find it","wheres","how to get","dekat mana","di mana","kat mana","mana","sine","siney","sinei"],
+  way:["how to get to","how do i get to","how can i get to","how do i go","how to go","get there","directions","direction","which way","cant find","cannot find","from here","macam mana nak pergi","macam mana nak ke","camne mok gi","camne mok pegi","camne nak pegi","camne pegi","camne gi","mok pegi","jalan pegi","kedak ney","jalan ke","arah"],
+  lost:["im lost","i am lost","i m lost","get lost","got lost","getting lost","sesat"],
+  menu:["menu","sell","sells","serve","serves","jual","what does"],
+  cheap:["cheapest","lowest price","paling murah","murah","cheap","cheaper"],
+  list:["which stalls","what stalls","all stalls","list of stalls","stalls are there","how many stalls","where can i eat","where to eat","ada gerai apa","gerai apa","kedai apa"],
+  food:["eat","food","makan","makanan","hungry","lapar","lunch","dinner","breakfast","sarapan","meal","dish","budget","bajet","price","harga","rega","berapa","how much","drink","minum","vegetarian","veggie","vegan","afford","ringgit"],
+  hello:["hi","hello","hey","salam","assalamualaikum","thanks","thank you","terima kasih","trimak kaseh","apa khabar","pa kabar","selamat pagi","slamat pagi"],
+  help:["help","what can you do","who are you"]
+};
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const has=(t,w)=>new RegExp("(^|[^a-z0-9])"+esc(w)+"($|[^a-z0-9])").test(t);
+const any=(t,ws)=>ws.filter(w=>has(t,w));
+function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const c=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=c}}return d[b.length]}
+function vocab(){const v=new Set();const add=s=>String(s).toLowerCase().split(/[^a-z]+/).forEach(w=>w.length>4&&v.add(w));
+  Object.values(FOOD).flat().forEach(add);Object.values(TOPIC).flat().forEach(add);DAYS.forEach(add);
+  DATA.stalls.forEach(s=>{add(s.name);s.dishes.forEach(d=>add(d.n))});DATA.services.forEach(s=>s.words.forEach(add));DATA.route.words.forEach(add);DATA.route.from.forEach(f=>f.words.forEach(add));return v}
+const PLAIN=new Set("there their where which while final every other these those three about after today night right wants thing prime minister weather never class malam petang kinek hari kitak kamek sikda tiada takda takde bukan selain maseh masih still lewat besides".split(" "));
+function clean(raw){let t=" "+raw.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9.:\- ]+/g," ").replace(/\s+/g," ").trim()+" ";
+  const v=vocab(),fixed=[];
+  t=t.split(" ").map(w=>{if(w.length<5||!/^[a-z]+$/.test(w)||v.has(w)||PLAIN.has(w))return w;
+    for(const k of v)if(k[0]===w[0]&&Math.abs(k.length-w.length)<2&&dist(w,k)===1){if(k!==w+"s"&&w!==k+"s")fixed.push(w+" to "+k);return k}
+    return w}).join(" ");
+  return {t:t.trim(),fixed}}
+const mins=h=>{const [a,b]=h.split(":").map(Number);return a*60+b};
+const clock=m=>{const h=Math.floor(m/60)%24,x=m%60;return (h%12||12)+":"+String(x).padStart(2,"0")+(h<12?" AM":" PM")};
+const money=p=>"RM"+Number(p).toFixed(2);
+function campusNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuching",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {day:DAYS.indexOf(p.weekday),min:+p.hour*60+ +p.minute}}
+function understand(raw,now,last){
+  const {t,fixed}=clean(raw),s={fixed};
+  let r=t.replace(/(\d)\s*(am|pm)\b/g,"$1$2"),m;
+  if(m=r.match(/\b(\d{1,2})(?:[:.](\d{2}))?(am|pm)\b/)){let h=+m[1]%12;if(m[3]==="pm")h+=12;if(+m[1]<=12)s.min=h*60+ +(m[2]||0);r=r.replace(m[0]," ")}
+  else if(m=r.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)){s.min=+m[1]*60+ +m[2];r=r.replace(m[0]," ")}
+  else if(m=r.match(/\bat (\d{1,2})\b(?! ?(ringgit|rm))/)){let h=+m[1];if(h<7)h+=12;if(h<24)s.min=h*60;r=r.replace(m[0]," ")}
+  if(m=r.match(/\brm ?(\d+(?:\.\d{1,2})?)/)||r.match(/\b(\d+(?:\.\d{1,2})?) ?(?:rm|ringgit|bucks)\b/)||r.match(/\b(?:under|below|less than|only|only got|have|budget|bajet|max|maximum|within|bawah)(?: of| is)? (\d+(?:\.\d{1,2})?)\b/))s.budget=+m[1];
+  if(has(t,"now")||has(t,"sekarang")||has(t,"kinek")){s.now=true;if(s.min==null)s.min=now.min;s.day=now.day}
+  /* "Still open?", "maseh bukak?" and "what's open?" are about this moment. */
+  const nowish=any(t,TOPIC.hours).length&&any(t,["still","maseh","masih","gik","agik","dah tutup","sudah tutup","whats open","what is open","anything open","apa bukak","apa buka","apa yang bukak","apa yang buka"]).length;
+  DAYS.forEach((d,i)=>{if(has(t,d.toLowerCase())||has(t,d.toLowerCase()+"s"))s.day=i});
+  if(has(t,"today")||has(t,"tonight")||has(t,"hari ini")||has(t,"ari tok")||has(t,"malam tok")||has(t,"aritok"))s.day=now.day;
+  if(has(t,"tomorrow")||has(t,"esok"))s.day=(now.day+1)%7;
+  if(s.day==null&&has(t,"weekend"))s.day=6;
+  if(s.min==null){if(any(t,["breakfast","sarapan","early class","morning","pagi"]).length&&!/(selamat|slamat|good) (pagi|morning)/.test(t)){s.min=480;s.period="breakfast time (8:00 AM)"}else if(any(t,["dinner","tonight","evening","malam"]).length){s.min=1110;s.period="dinner time (6:30 PM)"}else if(any(t,["late afternoon","petang"]).length){s.min=1020;s.period="late afternoon (5:00 PM)"}}
+  if(s.min==null&&/\b(open late|late night|lewat malam)\b/.test(t)){s.min=1200;s.period="8:00 PM"}
+  if(nowish&&s.min==null&&s.day==null){s.now=true;s.min=now.min;s.day=now.day}
+  s.stall=DATA.stalls.find(x=>[x.name,...(x.alias||[])].some(n=>has(t,n.toLowerCase())))||null;
+  if(!s.stall&&last&&/\b(it|there|that stall|they)\b/.test(t)&&!/\b(is|are) there\b/.test(t)){s.stall=last;s.carried=true}
+  s.want=[];s.avoid=[];
+  for(const [k,ws] of Object.entries(FOOD))for(const w of ws)if(has(t,w)){const l=negated(t,w)?s.avoid:s.want;if(!l.includes(k))l.push(k);break}
+  s.dish=null;for(const x of DATA.stalls)for(const d of x.dishes)if(has(t,d.n.toLowerCase())&&!negated(t,d.n.toLowerCase())&&(!s.dish||d.n.length>s.dish.length))s.dish=d.n;
+  const vw=any(t,["vegetarian","veggie","veg","vegan","sayur","meatless","no meat","without meat"]);s.veg=vw.length>0&&!vw.some(w=>negated(t,w));
+  s.vegan=has(t,"vegan");
+  s.drink=any(t,["drink","minum","beverage"]).length>0;
+  s.service=DATA.services.find(x=>any(t,x.words).length)||null;
+  s.dest=any(t,DATA.route.words).length>0;
+  s.start=DATA.route.from.find(f=>any(t,f.words).length)||null;
+  s.hit={};for(const [k,ws] of Object.entries(TOPIC)){const h=any(t,ws);if(h.length)s.hit[k]=h}
+  s.t=t;return s}
+const tags=d=>Object.keys(FOOD).filter(k=>any(d.n.toLowerCase(),FOOD[k]).length);
+const slotOn=(x,day)=>x.hours.filter(h=>h.days.includes(day));
+const isOpen=(x,day,min)=>slotOn(x,day).some(h=>min>=mins(h.open)&&min<mins(h.close));
+function daysText(ds){const a=[...ds].sort((x,y)=>(x||7)-(y||7)),k=a.join();if(a.length===7)return "Every day";
+  const o=a.map(x=>x||7);if(o.length>2&&o.every((x,i)=>!i||x===o[i-1]+1))return DAYS[a[0]]+" to "+DAYS[a.at(-1)];return a.map(x=>DAYS[x]).join(", ")}
+const hoursText=x=>x.hours.length?x.hours.map(h=>daysText(h.days)+", "+clock(mins(h.open))+" to "+clock(mins(h.close))).join("; "):"Opening hours not added yet";
+const priceNote=()=>DATA.sample?"Sample data, not real prices.":DATA.checked?"Prices checked on "+DATA.checked+". They can change.":"The date these prices were checked has not been added.";
+const vegNote=s=>(DATA.sample?"The vegetarian labels are samples too, not real.":"Listed as vegetarian only where the stall confirmed it.")+(s.vegan?" Vegetarian does not mean vegan.":"");
+const hoursNote=()=>(DATA.sample?"Sample data, not real hours. ":"")+"Hours can change on holidays and in the semester break.";
+const gap=(what,name)=>"I don't have the "+what+" for "+name+" yet, so I won't guess. Please ask at the counter.";
+const row=(x,d)=>({dish:d.n,price:money(d.p),stall:x.name,sub:x.name+(x.place?", "+x.place:"")+". "+hoursText(x)});
+function find(s,now){let all=[];for(const x of DATA.stalls)for(const d of x.dishes)all.push({x,d});
+  const day=s.day==null?now.day:s.day;
+  return all.filter(({x,d})=>(!s.stall||x===s.stall)&&(s.budget==null||d.p<=s.budget)&&(!s.dish||d.n===s.dish)&&(s.dish||s.want.every(w=>tags(d).includes(w)))&&!s.avoid.some(w=>tags(d).includes(w))&&(!s.veg||d.veg===true)&&(s.drink?d.meal==="drink":s.dish||s.want.length||d.meal!=="drink")&&(s.min==null||(s.day==null&&!s.now?x.hours.some(h=>s.min>=mins(h.open)&&s.min<mins(h.close)):isOpen(x,day,s.min)))).sort((a,b)=>a.d.p-b.d.p)}
+function spread(list,n){const out=[],seen=new Set();for(const r of list)if(!seen.has(r.x)&&out.length<n){seen.add(r.x);out.push(r)}for(const r of list)if(out.length<n&&!out.includes(r))out.push(r);return out.sort((a,b)=>a.d.p-b.d.p)}
+const lead=d=>(/^(at|on|without) /.test(d)?"":"for ")+d;
+function describe(s){const w=[];if(s.dish)w.push(s.dish.toLowerCase());else if(s.want.length)w.push(s.want.join(" and "));if(s.veg)w.push(s.want.length?"vegetarian":"vegetarian food");if(s.avoid.length)w.push("without "+s.avoid.join(" or "));if(s.budget!=null)w.push("at "+money(s.budget)+" or less");if(s.stall)w.push("at "+s.stall.name);if(s.day!=null)w.push("on "+DAYS[s.day]);if(s.min!=null)w.push(s.period?"at "+s.period:"at "+clock(s.min));return w.join(", ")}
+/* Directions. A question with no starting point gets a question back, and "asked" is then true for the next message. */
+function directions(s,out){const R=DATA.route,names=R.from.map(f=>f.name.toLowerCase()),list=names.slice(0,-1).join(", ")+" or "+names.at(-1);
+  if(!s.start)return out("directions","Where are you now? I can look for a route to "+R.to+" from the "+list+".",{ask:true});
+  if(!s.start.steps.length)return out("directions","I don't have a route from the "+s.start.name.toLowerCase()+" to "+R.to+" yet, so I won't guess. Please ask someone nearby.");
+  return out("directions","From the "+s.start.name.toLowerCase()+" to "+R.to+":\n"+s.start.steps.map((x,i)=>(i+1)+". "+x).join("\n")+(R.looks?"\nHow to recognise it: "+R.looks:""),{note:DATA.sample?"Sample route, not real directions.":R.checked?"Route walked on "+R.checked+".":"The date this route was walked has not been added."})}
+function answer(raw,last=null,now=campusNow(),asked=false){
+  const s=understand(raw,now,last),h=s.hit,out=(intent,text,more={})=>({intent,text,s,stall:s.stall||null,...more});
+  const foodAsk=h.food||s.avoid.length||s.want.length||s.dish||s.budget!=null||s.veg||s.drink;
+  if(!s.t)return out("empty","Please type a question.");
+  if(h.live&&!(h.order&&h.live.every(w=>w==="queue")))return out("live information","I don't have live information, so I can't tell you what is sold out or how long the queue is. Please check at the stall.");
+  if(h.allergy)return out("allergy","I don't have ingredient information. Please ask the stall directly before you order, especially if you have an allergy.");
+  if(!s.stall&&((s.dest&&(h.way||h.place||h.lost||/\b(go|get|walk|find|from|reach|pergi|pegi|gi|ke|dari|ne)\b/.test(s.t))&&!h.hours&&(!foodAsk||(h.way&&s.budget==null&&!s.want.length&&!s.avoid.length&&!s.dish)))||h.lost||has(s.t,"get there")||/^(directions?|which way)$/.test(s.t)||(asked&&s.start&&!h.hours&&!foodAsk&&!h.place)))return directions(s,out);
+  if(s.service&&!s.stall&&!(s.budget!=null||s.want.length)){const v=s.service,p=[v.info,v.place?"Location: "+v.place+".":"Its location has not been added yet.",v.hours?"Hours: "+v.hours+".":"Its hours have not been added yet."].filter(Boolean);return out("campus service",v.name+". "+p.join(" "))}
+  if(h.halal){const xs=s.stall?[s.stall]:DATA.stalls;return out("halal",xs.map(x=>x.name+": "+(x.halal||"halal status not confirmed yet")+".").join("\n"),{note:"Look for the certificate or ask the stall if you are unsure."})}
+  if(h.pay){const xs=s.stall?[s.stall]:DATA.stalls;const known=xs.filter(x=>x.pay.length);return out("payment",known.length?xs.map(x=>x.name+": "+(x.pay.length?x.pay.join(", "):"payment methods not added yet")+".").join("\n"):gap("payment methods",s.stall?s.stall.name:"these stalls"))}
+  if(h.order&&!(s.budget!=null||h.cheap)&&!((s.dish||s.want.length)&&h.order.every(w=>w==="pesan"))){const xs=s.stall?[s.stall]:DATA.stalls;const known=xs.filter(x=>x.order);return out("ordering",known.length?xs.map(x=>x.name+": "+(x.order||"ordering steps not added yet")+".").join("\n"):gap("ordering steps",s.stall?s.stall.name:"these stalls"))}
+  if(h.place&&s.stall)return out("location",s.stall.name+" is in the cafeteria"+(s.stall.place?", "+s.stall.place+".":". I don't have its exact spot inside yet.")+" Where are you now? I can look for a route.",{ask:true});
+  if(s.stall&&(h.hours||s.min!=null)&&!(s.budget!=null||s.want.length||s.dish)){const x=s.stall;let t=x.name+" opening hours: "+hoursText(x)+".";
+    if(s.min!=null&&x.hours.length){const day=s.day==null?null:s.day,ok=day==null?x.hours.some(q=>s.min>=mins(q.open)&&s.min<mins(q.close)):isOpen(x,day,s.min);t=(ok?"Yes. ":"No. ")+x.name+(ok?" is listed as open ":" is not listed as open ")+(day==null?"":"on "+DAYS[day]+" ")+"at "+(s.period||clock(s.min))+".\n"+hoursText(x)+"."}
+    else if(s.day!=null&&!slotOn(x,s.day).length)t="No. "+x.name+" is not listed as open on "+DAYS[s.day]+".\n"+hoursText(x)+".";
+    return out("opening hours",t,{note:hoursNote()})}
+  if(h.hours&&!foodAsk){let xs=DATA.stalls;const filt=s.min!=null||s.day!=null;const day=s.day==null?now.day:s.day;
+    if(filt)xs=xs.filter(x=>s.min!=null?isOpen(x,day,s.min):slotOn(x,day).length);
+    const when=(s.min!=null?" at "+(s.period||clock(s.min)):"")+" on "+DAYS[day];
+    if(/exam|class|lecture|semester|registration|office|gym/.test(s.t)&&!/stall|cafeteria|canteen|food/.test(s.t)&&!s.period)return out("no match",FALLBACK);
+    return out("opening hours",(filt?(xs.length?"Listed as open"+when+":\n":"No stall is listed as open"+when+"."):"Opening hours:\n")+xs.map(x=>x.name+": "+hoursText(x)).join("\n"),{note:hoursNote()})}
+  if(s.stall&&!(s.budget!=null||s.want.length||s.veg||h.cheap||s.dish)){return out("stall menu",s.stall.name+" sells:",{rows:s.stall.dishes.map(d=>row(s.stall,d)),note:priceNote()})}
+  /* "Makan sine?", "sine makan?" and "where to eat" all mean the same: show every stall. */
+  if((h.list||(h.food&&any(s.t,["where","mana","sine","siney","sinei"]).length&&h.food.every(w=>["eat","food","makan","makanan","meal","hungry","lapar"].includes(w))&&!h.cheap&&!s.avoid.length&&!s.drink))&&!(s.budget!=null||s.want.length||s.veg||s.dish||s.min!=null))return out("stall list","These stalls are all in the cafeteria:\n"+DATA.stalls.map(x=>x.name+(x.place?", "+x.place:"")).join("\n"),{note:"Tell me your budget or a dish and I can narrow it down."});
+  if(foodAsk||h.cheap||h.list||(s.stall&&s.dish)){
+    const d=describe(s);
+    if(!d&&!h.cheap&&h.food&&h.food.every(w=>["price","harga","rega","berapa","how much","dish"].includes(w)))return out("unknown dish","I don't have that dish on my list. Open the Stalls tab to see every dish I know.");
+    if(!d&&!h.cheap)return out("needs detail","What is your budget, or what do you feel like eating? For example: \"RM6, chicken, 2 PM\".");
+    /* A dish counts as vegetarian only if its stall confirmed it. */
+    if(s.veg&&s.dish){const yes=DATA.stalls.filter(x=>x.dishes.some(q=>q.n===s.dish&&q.veg===true));return out("vegetarian check",yes.length?s.dish+" is listed as vegetarian at "+yes.map(x=>x.name).join(", ")+".":s.dish+" is not confirmed as vegetarian. Please ask the stall before you order.",{note:vegNote(s)})}
+    const r=find(s,now);
+    if(s.veg&&!r.length&&!DATA.stalls.some(x=>x.dishes.some(q=>q.veg===true)))return out("vegetarian check","No stall has confirmed a vegetarian dish yet, so I won't guess. Please ask at the counter.");
+    if(!r.length){const loose=find({...s,budget:null},now);return out("recommendation","I found nothing "+lead(d||"that")+"."+(s.budget!=null&&loose.length?" The cheapest option without the budget limit is "+loose[0].d.n.toLowerCase()+" at "+loose[0].x.name+", "+money(loose[0].d.p)+".":""),{note:priceNote()})}
+    /* "Cheapest" gives the lowest price. "Cheap" gives the three lowest. */
+    const lowest=h.cheap&&any(s.t,["cheapest","lowest price","paling murah"]).length;
+    const pick=lowest?r.filter(q=>q.d.p===r[0].d.p).slice(0,3):h.cheap?r.slice(0,3):spread(s.budget!=null?[...r].reverse():r,3);
+    return out(h.cheap?"cheapest":"recommendation",lowest?"The cheapest match"+(d?" "+lead(d):"")+" is:":h.cheap?"The lowest prices"+(d?" "+lead(d):"")+":":"Options "+lead(d)+":",{rows:pick.map(q=>row(q.x,q.d)),note:priceNote()+(s.avoid.length?" Dishes are left out by name only, so ask the stall about ingredients.":"")+(s.veg?" "+vegNote(s):""),found:r.length})}
+  if(h.help||h.hello)return out("greeting",/thank|terima|trimak/.test(s.t)?"You're welcome.":"Hi. Tell me your budget, a dish or a time and I'll suggest where to eat. I also know "+TOPICS.slice(2).join(", ")+".");
+  return out("no match",FALLBACK)}
+function reasons(a){const s=a.s,l=["Topic chosen: "+a.intent];if(a.intent==="directions")l.push("Starting point: "+(s.start?s.start.name:"not given"));if(s.budget!=null)l.push("Budget: "+money(s.budget));if(s.dish)l.push("Dish: "+s.dish);else if(s.want.length)l.push("Food: "+s.want.join(", "));if(s.avoid.length)l.push("Avoid: "+s.avoid.join(", "));if(s.veg)l.push("Vegetarian only");if(s.stall)l.push("Stall: "+s.stall.name+(s.carried?" (from your last question)":""));if(s.day!=null)l.push("Day: "+DAYS[s.day]);if(s.min!=null)l.push("Time: "+(s.period||clock(s.min)));if(s.fixed.length)l.push("Spelling corrected: "+s.fixed.join(", "));const k=Object.values(s.hit).flat();if(k.length)l.push("Keywords found: "+[...new Set(k)].join(", "));if(a.found!=null)l.push("Matching dishes found: "+a.found);return l}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let log=[],last=null,asked=false;
+function draw(m){const w=el("div",null,"m "+(m.u?"u":"b")),b=el("div");w.append(b);b.append(el("p",m.text));
+  (m.rows||[]).forEach(r=>{const d=el("div",null,"pick");d.append(el("b",r.dish),el("span",r.price,"rm"),el("small",r.sub));b.append(d)});
+  if(m.note)b.append(el("p",m.note,"note"));
+  if(m.why){const d=el("details");d.append(el("summary","How I got this"));const u=el("ul");m.why.forEach(x=>u.append(el("li",x)));d.append(u);b.append(d)}
+  $("v-chat").append(w);return w}
+function say(q){q=q.trim();if(!q)return;const a=answer(q,last,undefined,asked);asked=!!a.ask;if(a.stall)last=a.stall;
+  const u={u:1,text:q},r={text:a.text,rows:a.rows,note:a.note,why:reasons(a)};log.push(u,r);const w=draw(u);draw(r);show("chat");w.scrollIntoView({block:"start"})}
+function show(v){["chat","stalls","how"].forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-current",k===v)});$("bar").hidden=v!=="chat";if(v!=="chat")document.querySelector("main").scrollTop=0}
+["chat","stalls","how"].forEach(k=>$("t-"+k).onclick=()=>show(k));
+$("sample").hidden=!DATA.sample;
+["Sine makan?","Find the cafeteria","Eat for RM6","Cheapest meal","What is open now?","Vegetarian food","How do I pay?","Where is the library?"].forEach(c=>{const b=el("button",c);b.type="button";b.onclick=()=>say(c);$("chips").append(b)});
+const sv=$("v-stalls");sv.append(el("h2","Stalls"),el("p",priceNote()));
+DATA.stalls.forEach(x=>{const d=el("div",null,"stall");d.append(el("h2",x.name),el("p",x.place||"Location not added yet"),el("p",hoursText(x)),el("p","Payment: "+(x.pay.join(", ")||"not added yet")),el("p","Halal: "+(x.halal||"not confirmed yet")));x.dishes.forEach(q=>{const r=el("div",null,"pick");r.append(el("b",q.n+(q.veg?" (vegetarian)":"")),el("span",money(q.p),"rm"));d.append(r)});sv.append(d)});
+$("f").onsubmit=e=>{e.preventDefault();say($("q").value);$("q").value=""};
+const start=d=>{log=d.log||[];asked=!!d.asked;if(!log.length)log=[{text:"Hi, I'm Sine Makan?, which is Sarawak Malay for \"where to eat?\". Tell me your budget, a dish or a time, such as \"I have RM6 and want chicken\". New here? Ask me how to find the cafeteria."}];last=DATA.stalls.find(x=>x.name===d.last)||null;log.forEach(draw);if(d.draft)$("q").value=d.draft};
+start({});
+}
+</script>
+</body>
+</html>
